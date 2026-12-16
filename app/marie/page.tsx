@@ -1,4 +1,4 @@
-/* eslint-disable no-console */
+ 
 import { unstable_cache } from "next/cache";
 
 import HomePage from "../../components/HomePage";
