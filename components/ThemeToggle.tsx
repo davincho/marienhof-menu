@@ -8,6 +8,8 @@ export const LOCAL_STORAGE_KEY = "theme";
 
 export const THEME_OPTIONS = { dark: "dark", light: "light" } as const;
 
+const subscribeNoop = () => () => {};
+
 export default function ThemeToggle({
   onSaveSettings,
 }: {
@@ -16,11 +18,12 @@ export default function ThemeToggle({
 }) {
   const { isDarkMode, toggle } = useDarkMode();
 
-  const [isMoutned, setIsMounted] = React.useState(false);
-
-  React.useEffect(() => {
-    setIsMounted(true);
-  }, []);
+  // true on the client, false during SSR — avoids a dark-mode hydration mismatch
+  const isMounted = React.useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false,
+  );
 
   React.useEffect(() => {
     const htmlElement = document.querySelector("html");
@@ -34,7 +37,7 @@ export default function ThemeToggle({
     }
   }, [isDarkMode]);
 
-  if (!isMoutned) {
+  if (!isMounted) {
     return;
   }
 
