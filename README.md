@@ -1,34 +1,36 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Marienhof Menu
 
-## Getting Started
+A mobile-friendly weekly lunch menu for Restaurant Marienhof in Vienna. The app downloads the restaurant’s weekly PDF, extracts the Monday–Friday dishes and prices, and highlights the current weekday. It includes dark mode, a phone link, and manual menu refresh.
 
-First, run the development server:
+The menu is available at `/` and `/marie`. No database, file uploads, or application secrets are required.
 
-```bash
-npm run dev
-# or
-yarn dev
+## Development
+
+Use Node.js 22 and pnpm 8.15.9 (pinned in `package.json`).
+
+```sh
+pnpm install
+pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Checks
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+```sh
+pnpm exec vitest run
+pnpm exec tsc --noEmit
+pnpm lint
+pnpm build
+```
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+## Menu source and failures
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+The menu comes from https://www.restaurant-marienhof.at/pdf/wochenmenue.pdf.
+`utils/marien-menu.ts` checks the HTTP status, PDF signature, and parsed week before rendering. Downloads time out after 15 seconds. If the restaurant is unavailable or changes its PDF layout, the page displays a retry button, the original PDF link, and the restaurant phone number.
 
-## Learn More
+The parser repairs letter-spaced text using the PDF’s wider gaps between words before collapsing whitespace. It preserves the original wording, punctuation, and prices.
 
-To learn more about Next.js, take a look at the following resources:
+Next.js caches the menu for minutes. The Regenerate button invalidates the `marie` cache tag via `/api/revalidate`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deployment
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+The existing Vercel project is `marienhof-menu`. Build with `pnpm build`; no Prisma generation or database configuration is needed.

@@ -1,4 +1,5 @@
 import cleaner from "./cleaner";
+import { normalizePdfSpacing } from "./pdf-spacing";
 
 const weekdayStrings = [
   "Montag",
@@ -9,7 +10,7 @@ const weekdayStrings = [
 ];
 
 const parser = (
-  data: string
+  data: string,
 ): { days: string[][][]; weekDateRange: string } => {
   let weekdayCount = 0;
 
@@ -18,10 +19,7 @@ const parser = (
   let collector = [];
   let startCollecting = false;
 
-  const lines = data
-    .split("\n")
-    .map((str) => str.trim().replace(/  +/g, " "))
-    .filter(Boolean);
+  const lines = data.split("\n").map(normalizePdfSpacing).filter(Boolean);
 
   let weekDateRange = "";
 
@@ -74,7 +72,7 @@ const parser = (
 
     // Now split price apart
     return fixedMenutItems.map((item) =>
-      item.split("€").map((item) => cleaner(item.trim()))
+      item.split("€").map((item) => cleaner(item.trim())),
     );
   });
 

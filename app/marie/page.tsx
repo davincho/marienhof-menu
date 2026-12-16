@@ -1,44 +1,44 @@
 /* eslint-disable no-console */
-"use cache";
-
-import {
-  unstable_cacheTag as cacheTag,
-  unstable_cacheLife as cacheLife,
-} from "next/cache";
+import { unstable_cache } from "next/cache";
 
 import HomePage from "../../components/HomePage";
 import { marienRenderer } from "../../utils/render";
+import Shell from "../../components/Shell";
+import Regenerate from "../../components/Regenerate";
+import { fetchMarienMenu, MARIEN_MENU_URL } from "../../utils/marien-menu";
 
-import parser from "./../../utils/marify.parse";
-import pdf from "./../pdfShim";
+export const revalidate = 60;
 
-const getMenu = async () => {
-  cacheTag("marie");
-  cacheLife("minutes");
-
-  console.info("Starting to fetch Marienhof", new Date().toLocaleString());
-
-  const dataBuffer = await fetch(
-    "http://www.restaurant-marienhof.at/restaurant/pdf/wochenmenue.pdf",
-  );
-
-  console.info("Fetching done", new Date().toLocaleString());
-
-  const blobContent = await dataBuffer.arrayBuffer();
-
-  const data = (await pdf(Buffer.from(blobContent))) as { text: string };
-
-  const { days, weekDateRange } = parser(data.text);
-
-  return {
-    days,
-    weekDateRange,
-    timestamp: dataBuffer.headers.get("date")!,
-  };
-};
+const getMenu = unstable_cache(fetchMarienMenu, ["marienhof-menu-v2"], {
+  revalidate: 60,
+  tags: ["marie"],
+});
 
 export default async function Page() {
-  const { days, timestamp, weekDateRange } = await getMenu();
+  let menu;
+  try {
+    menu = await getMenu();
+  } catch (error) {
+    console.error("Unable to load the Marienhof menu", error);
+    return (
+      <Shell title="🧑🏼‍🍳 Marienhof Menu 🧑🏼‍🍳">
+        <div role="status" className="space-y-4 rounded-md border-2 p-4">
+          <p>
+            Das Wochenmenü ist gerade nicht verfügbar. Bitte versuche es später
+            erneut.
+          </p>
+          <a className="block underline" href={MARIEN_MENU_URL}>
+            Original-Menü als PDF öffnen
+          </a>
+          <a className="block underline" href="tel:+431408890530">
+            ☎️ Marienhof anrufen
+          </a>
+          <Regenerate />
+        </div>
+      </Shell>
+    );
+  }
+  const { days, timestamp, weekDateRange } = menu;
 
   return (
     <HomePage

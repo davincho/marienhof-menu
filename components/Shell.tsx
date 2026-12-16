@@ -3,9 +3,6 @@
 import React from "react";
 
 import Head from "next/head";
-import Link from "next/link";
-
-import { isProduction } from "./../utils/env";
 
 const Home = ({
   title,
@@ -21,13 +18,7 @@ const Home = ({
         <link rel="icon" href="/favicon.png" />
       </Head>
       <div className="mx-auto mb-8 md:w-3/4">
-        <div className="relative my-3 mb-2 grid grid-rows-[42px_1fr] gap-2 md:mb-8 md:grid-cols-[80px_1fr_80px] md:grid-rows-none">
-          <Link
-            className="flex w-[100px]  items-center rounded-md border-gray-200 hover:text-sky-300 active:text-sky-500"
-            href={isProduction ? "https://iamhungry.vercel.app" : "/"}
-          >
-            👈🏻 back
-          </Link>
+        <div className="my-3 mb-2 md:mb-8">
           <h1 className="text-center font-heading text-3xl">{title}</h1>
         </div>
 

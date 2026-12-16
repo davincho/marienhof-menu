@@ -1,12 +1,8 @@
 import { revalidateTag } from "next/cache";
-import { NextRequest, NextResponse } from "next/server";
-
-const paths = ["marie", "limonis"];
-
-import {} from "next/cache";
+import { NextResponse } from "next/server";
 
 export async function GET() {
-  await Promise.all(paths.map((path) => revalidateTag(path)));
+  revalidateTag("marie");
 
   return NextResponse.json({ revalidated: true, now: Date.now() });
 }
